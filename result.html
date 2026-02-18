@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Class Result Management System</title>
+
+<style>
+body{
+font-family: Arial;
+margin:20px;
+background:#f4f6f9;
+}
+
+h1,h2,h3{
+text-align:center;
+}
+
+.header{
+background:#1e88e5;
+color:white;
+padding:15px;
+margin-bottom:20px;
+border-radius:8px;
+}
+
+input{
+padding:6px;
+width:85px;   /* Bigger input box */
+}
+
+button{
+padding:8px 15px;
+margin:10px;
+background:#1e88e5;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+background:white;
+}
+
+th{
+background:#1976d2;
+color:white;
+padding:8px;
+}
+
+td{
+padding:6px;
+text-align:center;
+}
+
+tr:nth-child(even){
+background:#f2f2f2;
+}
+
+.student-section{
+margin-bottom:40px;
+padding:15px;
+border:2px solid #1e88e5;
+border-radius:8px;
+background:#ffffff;
+}
+
+.subject-name{
+font-weight:bold;
+}
+
+.rank-table{
+margin-top:40px;
+}
+
+.print-btn{
+text-align:center;
+margin-top:30px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="page1">
+
+<h2>Class Result Setup</h2>
+
+<label>Enter Class Name:</label>
+<input type="text" id="className"><br><br>
+
+<label>Class Teacher Name:</label>
+<input type="text" id="teacherName"><br><br>
+
+<label>Total Students:</label>
+<input type="number" id="totalStudents"><br><br>
+
+<button onclick="generateStudents()">Generate</button>
+
+</div>
+
+<div id="page2" style="display:none;">
+
+<div class="header">
+<h1 id="resultTitle"></h1>
+<h3 id="teacherDisplay"></h3>
+<h4>Designed By : Ashim Ranjan Borah</h4>
+</div>
+
+<div id="studentsContainer"></div>
+
+<div id="rankList"></div>
+
+<div class="print-btn">
+<button onclick="window.print()">Print</button>
+</div>
+
+</div>
+
+<script>
+
+let subjects=["Maths","English","Social Science","Science","Assamese","Hindi","Sanskrit","Niti Shiksha"];
+let resultsData={};
+
+function generateStudents(){
+
+let total=document.getElementById("totalStudents").value;
+let className=document.getElementById("className").value;
+let teacherName=document.getElementById("teacherName").value;
+
+if(!total || !className || !teacherName){
+alert("Please fill all fields");
+return;
+}
+
+document.getElementById("page1").style.display="none";
+document.getElementById("page2").style.display="block";
+
+document.getElementById("resultTitle").innerText="Class "+className+" Result";
+document.getElementById("teacherDisplay").innerText="Class Teacher: "+teacherName;
+
+let container=document.getElementById("studentsContainer");
+container.innerHTML="";
+resultsData={};
+
+for(let i=1;i<=total;i++){
+
+container.innerHTML+=`
+<div class="student-section">
+
+<h3>Roll No ${i} – Marks Entry</h3>
+
+<table>
+<tr>
+<th>Subject</th>
+<th>Unit 1</th>
+<th>Unit 2</th>
+<th>Half Yearly</th>
+<th>Annual</th>
+</tr>
+
+${subjects.map((sub,index)=>`
+<tr>
+<td class="subject-name">${sub}</td>
+<td><input type="number" id="u1_${i}_${index}"></td>
+<td><input type="number" id="u2_${i}_${index}"></td>
+<td><input type="number" id="hy_${i}_${index}"></td>
+<td><input type="number" id="an_${i}_${index}"></td>
+</tr>
+`).join("")}
+</table>
+
+<button onclick="calculateResult(${i})">Calculate Result</button>
+
+<div id="result_${i}"></div>
+
+</div>
+`;
+}
+
+}
+
+function calculateResult(roll){
+
+let totalFinal=0;
+
+let resultHTML=`<h3>Roll No ${roll} – Result Display</h3>
+<table>
+<tr>
+<th>Subject</th>
+<th>Unit 1</th>
+<th>Unit 2</th>
+<th>Unit Total</th>
+<th>Unit 20%</th>
+<th>Half Yearly</th>
+<th>30%</th>
+<th>Annual</th>
+<th>50%</th>
+<th>Final %</th>
+</tr>`;
+
+subjects.forEach((sub,index)=>{
+
+let u1=parseFloat(document.getElementById(`u1_${roll}_${index}`).value)||0;
+let u2=parseFloat(document.getElementById(`u2_${roll}_${index}`).value)||0;
+let hy=parseFloat(document.getElementById(`hy_${roll}_${index}`).value)||0;
+let an=parseFloat(document.getElementById(`an_${roll}_${index}`).value)||0;
+
+let unitTotal=u1+u2;
+
+let unitPercent,hyPercent,anPercent;
+
+if(sub==="Niti Shiksha"){
+unitPercent=(unitTotal/50)*20;
+hyPercent=(hy/50)*30;
+anPercent=(an/50)*50;
+}else{
+unitPercent=(unitTotal/100)*20;
+hyPercent=(hy/100)*30;
+anPercent=(an/100)*50;
+}
+
+let finalPercent=unitPercent+hyPercent+anPercent;
+
+totalFinal+=finalPercent;
+
+resultHTML+=`
+<tr>
+<td class="subject-name">${sub}</td>
+<td>${u1}</td>
+<td>${u2}</td>
+<td>${unitTotal}</td>
+<td>${unitPercent.toFixed(2)}</td>
+<td>${hy}</td>
+<td>${hyPercent.toFixed(2)}</td>
+<td>${an}</td>
+<td>${anPercent.toFixed(2)}</td>
+<td><b>${finalPercent.toFixed(2)}</b></td>
+</tr>`;
+});
+
+let overall=totalFinal/8;
+
+resultHTML+=`
+<tr>
+<td colspan="9"><b>Final Overall Percentage</b></td>
+<td><b>${overall.toFixed(2)}%</b></td>
+</tr>
+</table>`;
+
+document.getElementById(`result_${roll}`).innerHTML=resultHTML;
+
+resultsData[roll]=overall;
+
+generateRankList();
+}
+
+function generateRankList(){
+
+let rankArray=[];
+
+for(let roll in resultsData){
+rankArray.push({roll:roll,percent:resultsData[roll]});
+}
+
+rankArray.sort((a,b)=>b.percent-a.percent);
+
+let rankHTML=`<div class="rank-table">
+<h2>Final Rank List</h2>
+<table>
+<tr>
+<th>Roll No</th>
+<th>Percentage</th>
+<th>Rank</th>
+</tr>`;
+
+rankArray.forEach((student,index)=>{
+rankHTML+=`
+<tr>
+<td>${student.roll}</td>
+<td>${student.percent.toFixed(2)}%</td>
+<td>${index+1}</td>
+</tr>`;
+});
+
+rankHTML+=`</table></div>`;
+
+document.getElementById("rankList").innerHTML=rankHTML;
+
+}
+
+</script>
+
+</body>
+</html>
